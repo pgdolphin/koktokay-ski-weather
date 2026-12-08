@@ -3,182 +3,198 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#13242E" />
-  <title>可可托海滑雪天气 · 未来 5 天逐 3 小时雪况</title>
+  <meta name="theme-color" content="#11212B" />
+  <title>可可托海滑雪天气 · 未来 6 天逐 3 小时雪况</title>
   <style>
     :root {
       --bg: #11212B;
       --card: #1A303D;
-      --surface: #162934;
-      --surface-2: #1E3746;
+      --surface: #152833;
       --border: rgba(255, 255, 255, 0.08);
       --text: #F1F7FC;
       --muted: #8FAEC2;
       --accent: #00D68F;
       --snow: #38BDF8;
+      --sticky-w: 48px;
+      --col-w: 38px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     html, body {
       overflow-x: hidden;
       width: 100%;
-    }
-    body {
       background: var(--bg);
       color: var(--text);
       font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
       -webkit-font-smoothing: antialiased;
-      padding: 12px;
+    }
+    body {
+      padding: 8px 0 18px;
       min-height: 100vh;
     }
     .app {
-      max-width: 1100px;
+      max-width: 1120px;
       width: 100%;
+      overflow-x: hidden;
       margin: 0 auto;
     }
+
+    /* 紧凑顶部栏 */
     .header {
-      background: linear-gradient(135deg, #1E3A4A 0%, #152935 100%);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 12px;
+      padding: 8px 12px 10px;
+      background: linear-gradient(180deg, #1A3342 0%, #11212B 100%);
     }
     .header-top {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
+      align-items: center;
+      gap: 8px;
     }
-    .header-top > div {
+    .header-left {
       min-width: 0;
       flex: 1;
     }
     .title {
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 700;
       letter-spacing: 0.2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .subtitle {
-      font-size: 12.5px;
+      font-size: 11.5px;
       color: var(--muted);
-      margin-top: 4px;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .refresh-btn {
       background: rgba(0, 214, 143, 0.16);
       color: #4EF2B8;
       border: 1px solid rgba(0, 214, 143, 0.35);
       border-radius: 999px;
-      padding: 6px 13px;
-      font-size: 12.5px;
+      padding: 5px 11px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
+      flex-shrink: 0;
     }
     .refresh-btn:active { transform: scale(0.96); }
     .badges {
       display: flex;
       flex-wrap: wrap;
-      gap: 7px;
-      margin-top: 12px;
+      gap: 6px;
+      margin-top: 8px;
     }
     .pill {
       background: rgba(255, 255, 255, 0.08);
       color: #DCEAF4;
-      padding: 4px 10px;
+      padding: 3px 8px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 600;
     }
     .pill.accent { background: var(--accent); color: #0B251D; }
     .pill.snow { background: rgba(56, 189, 248, 0.2); color: #8CE0FF; border: 1px solid rgba(56, 189, 248, 0.35); }
 
-    /* 5天总览卡片（决定滑几天休几天） */
-    .section-title {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--muted);
-      margin: 14px 4px 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    /* 6天紧凑交互总览栏（点击跳表 + 滑表反向高亮） */
+    .day-strip-wrap {
+      padding: 2px 8px 6px;
     }
-    .daily-grid {
+    .day-strip {
       display: grid;
-      grid-template-columns: repeat(5, minmax(126px, 1fr));
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      -webkit-overflow-scrolling: touch;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 4px;
     }
-    .daily-card {
+    .day-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 10px 11px;
+      border-radius: 9px;
+      padding: 5px 2px;
+      text-align: center;
       cursor: pointer;
-      transition: border-color 0.15s, background 0.15s;
-    }
-    .daily-card.active {
-      border-color: var(--accent);
-      background: #1B3846;
-    }
-    .daily-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 5px;
-    }
-    .daily-date { font-size: 13px; font-weight: 700; color: #E8F3FB; }
-    .daily-temps { font-size: 12.5px; color: #D7EAF7; line-height: 1.45; }
-    .daily-temps.sub { font-size: 11.5px; color: #89A8BC; }
-    .daily-tags { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px; }
-    .tag {
-      font-size: 11px;
-      padding: 2px 6px;
-      border-radius: 5px;
-      font-weight: 600;
-    }
-    .tag.snow { background: rgba(56, 189, 248, 0.22); color: #8CE0FF; }
-    .tag.sun { background: rgba(255, 209, 102, 0.18); color: #FFD97D; }
-    .tag.wind { background: rgba(220, 84, 66, 0.25); color: #FF9C8F; }
-    .tag.muted { background: rgba(255, 255, 255, 0.06); color: #7C9BB0; }
-
-    /* Windy 逐3小时滚动表 */
-    .table-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
+      min-width: 0;
       overflow: hidden;
-      margin-top: 12px;
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
     }
-    .day-tabs {
+    .day-card.active {
+      border-color: var(--accent);
+      background: #1C3D4D;
+      box-shadow: 0 0 0 1px rgba(0, 214, 143, 0.25);
+    }
+    .dc-wd {
+      font-size: 11px;
+      font-weight: 700;
+      color: #DCEAF4;
+      line-height: 1.15;
+    }
+    .day-card.active .dc-wd { color: #5CF5C1; }
+    .dc-date {
+      font-size: 10px;
+      color: #82A1B5;
+      margin-top: 1px;
+    }
+    .dc-icon {
+      margin: 3px 0 2px;
       display: flex;
-      gap: 6px;
-      padding: 10px 12px;
-      background: #152833;
-      border-bottom: 1px solid var(--border);
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
+      justify-content: center;
+      align-items: center;
+      height: 22px;
     }
-    .day-tab {
-      background: rgba(255, 255, 255, 0.07);
-      color: #C7DCE9;
-      border: none;
-      border-radius: 999px;
-      padding: 5px 12px;
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
+    .dc-temp {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #EAF4FB;
+      letter-spacing: -0.3px;
       white-space: nowrap;
     }
-    .day-tab.active {
-      background: var(--accent);
-      color: #0B251D;
+    .dc-snow {
+      margin-top: 2px;
+      font-size: 9.5px;
+      font-weight: 600;
+      color: #6B899D;
+      white-space: nowrap;
+    }
+    .dc-snow.has-snow { color: #7DD3FC; }
+    .dc-snow.sun { color: #FFD97D; }
+
+    /* Windy 风格横向滚动进度轨道 */
+    .progress-track {
+      height: 6px;
+      margin: 6px 10px 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      position: relative;
+      overflow: hidden;
+    }
+    .progress-thumb {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 20%;
+      background: rgba(140, 212, 255, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      border-radius: 999px;
+      transition: left 0.06s linear, width 0.1s linear;
+    }
+
+    /* Windy 风格全宽逐 3 小时表 */
+    .table-card {
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
     }
     .scroll-wrap {
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
       position: relative;
+      scrollbar-width: none;
     }
+    .scroll-wrap::-webkit-scrollbar { display: none; }
     table {
       border-collapse: separate;
       border-spacing: 0;
@@ -186,7 +202,8 @@
       min-width: 100%;
     }
     th, td {
-      min-width: 56px;
+      min-width: var(--col-w);
+      width: var(--col-w);
       text-align: center;
       vertical-align: middle;
     }
@@ -194,60 +211,61 @@
       position: sticky;
       left: 0;
       z-index: 4;
-      min-width: 82px;
-      max-width: 82px;
-      width: 82px;
-      text-align: left;
-      padding: 0 6px 0 10px;
-      background: #162934;
+      min-width: var(--sticky-w);
+      max-width: var(--sticky-w);
+      width: var(--sticky-w);
+      text-align: center;
+      padding: 0 2px;
+      background: #152833;
       border-right: 1px solid rgba(255, 255, 255, 0.12);
-      font-size: 11.5px;
+      font-size: 10.5px;
       font-weight: 600;
       color: #9BB7C9;
-      line-height: 1.25;
+      line-height: 1.15;
     }
     .sticky-col small {
       display: block;
-      font-size: 10px;
+      font-size: 9px;
       font-weight: 500;
       color: #6B899D;
     }
     .day-header {
       text-align: left;
-      padding: 7px 10px;
-      font-size: 13px;
+      padding: 5px 7px;
+      font-size: 12px;
       font-weight: 700;
       color: #8CD4FF;
-      background: #152833;
+      background: #142631;
       border-bottom: 1px solid var(--border);
+      white-space: nowrap;
     }
     .hour-header {
-      padding: 6px 0;
-      background: #192F3C;
+      padding: 4px 0;
+      background: #182E3B;
       border-bottom: 1px solid var(--border);
       color: #C7DCE9;
       font-weight: 600;
     }
-    .hour-num { font-size: 13.5px; display: block; line-height: 1.1; }
-    .hour-sub { font-size: 10px; color: #7C9BB0; display: block; margin-top: 1px; }
-    .ski-col { background: rgba(255, 255, 255, 0.055) !important; }
+    .hour-num { font-size: 12.5px; display: block; line-height: 1.1; }
+    .hour-sub { font-size: 9px; color: #7C9BB0; display: block; }
+    .ski-col { background: rgba(255, 255, 255, 0.065) !important; }
     .day-sep { border-left: 2px solid rgba(140, 212, 255, 0.35) !important; }
-    .icon-cell { padding: 6px 0 3px; background: #1C3341; }
-    .dir-cell { padding: 3px 0 6px; background: #1C3341; border-bottom: 1px solid var(--border); }
+    .icon-cell { padding: 4px 0 2px; background: #1C3341; }
+    .dir-cell { padding: 2px 0 4px; background: #1C3341; border-bottom: 1px solid var(--border); }
     .heat-cell {
-      height: 35px;
-      font-size: 14.5px;
+      height: 29px;
+      font-size: 12.5px;
       font-weight: 700;
       color: #FFFFFF;
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
       border-bottom: 1px solid rgba(17, 33, 43, 0.45);
-      border-right: 1px solid rgba(17, 33, 43, 0.25);
+      border-right: 1px solid rgba(17, 33, 43, 0.22);
     }
-    .gust-cell { height: 29px; font-size: 12.5px; font-weight: 600; opacity: 0.92; }
-    .temp-cell { height: 37px; font-size: 15px; }
+    .gust-cell { height: 24px; font-size: 11px; font-weight: 600; opacity: 0.92; }
+    .temp-cell { height: 31px; font-size: 13px; }
     .snow-cell {
       position: relative;
-      height: 54px;
+      height: 44px;
       background: #162B37;
       border-bottom: 1px solid var(--border);
       border-right: 1px solid rgba(255, 255, 255, 0.04);
@@ -255,34 +273,53 @@
     }
     .snow-bar {
       position: absolute;
-      left: 2px;
-      right: 2px;
+      left: 1px;
+      right: 1px;
       bottom: 0;
-      background: linear-gradient(180deg, rgba(56, 189, 248, 0.72) 0%, rgba(14, 116, 144, 0.32) 100%);
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.75) 0%, rgba(14, 116, 144, 0.32) 100%);
       border-top: 2px solid #7DD3FC;
-      border-radius: 3px 3px 0 0;
+      border-radius: 2px 2px 0 0;
     }
     .snow-inner { position: relative; z-index: 2; }
-    .snow-flake { font-size: 11px; color: #BAE6FD; line-height: 1.1; }
+    .snow-flake { font-size: 10px; color: #BAE6FD; line-height: 1.05; }
     .snow-flake.empty { color: #46657A; }
-    .snow-val { font-size: 13.5px; font-weight: 700; margin-top: 2px; }
+    .snow-val { font-size: 12px; font-weight: 700; margin-top: 1px; }
     .snow-val.active { color: #FFFFFF; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45); }
     .snow-val.zero { color: #5C7B90; font-weight: 500; }
-    .meta-cell { height: 27px; font-size: 11.5px; color: #9CB7C9; background: #182D3A; }
+    .meta-cell { height: 23px; font-size: 10.5px; color: #9CB7C9; background: #182D3A; }
 
     .loading, .error-box {
       text-align: center;
-      padding: 48px 20px;
+      padding: 40px 16px;
       color: var(--muted);
-      font-size: 14px;
+      font-size: 13.5px;
     }
     .error-box { color: #FF9C8F; }
     .footer {
       text-align: center;
-      padding: 14px 8px 24px;
-      font-size: 11.5px;
+      padding: 12px 12px 20px;
+      font-size: 11px;
       color: #6B899D;
-      line-height: 1.6;
+      line-height: 1.55;
+    }
+
+    /* 桌面端宽屏适当放大 */
+    @media (min-width: 768px) {
+      :root { --sticky-w: 76px; --col-w: 52px; }
+      body { padding: 16px; }
+      .header { border-radius: 16px; padding: 16px 20px; margin-bottom: 10px; border: 1px solid var(--border); }
+      .title { font-size: 20px; }
+      .day-strip-wrap { padding: 4px 0 8px; }
+      .day-strip { gap: 10px; }
+      .day-card { padding: 10px 8px; border-radius: 12px; }
+      .dc-wd { font-size: 13px; }
+      .dc-temp { font-size: 13px; }
+      .progress-track { margin: 8px 0 10px; }
+      .table-card { border-radius: 16px; border: 1px solid var(--border); }
+      .sticky-col { font-size: 12px; text-align: left; padding-left: 10px; }
+      .heat-cell { height: 34px; font-size: 14.5px; }
+      .temp-cell { height: 36px; font-size: 15px; }
+      .snow-cell { height: 52px; }
     }
   </style>
 </head>
@@ -290,11 +327,11 @@
   <div class="app">
     <div class="header">
       <div class="header-top">
-        <div>
-          <div class="title">🎿 可可托海雪场 · 未来 5 天雪况</div>
+        <div class="header-left">
+          <div class="title">🎿 可可托海雪场 · 未来 6 天雪况</div>
           <div class="subtitle" id="statusLine">正在拉取最新 ECMWF / GFS 同源气象数据...</div>
         </div>
-        <button class="refresh-btn" id="refreshBtn" onclick="loadWeather()">↻ 刷新雪况</button>
+        <button class="refresh-btn" id="refreshBtn" onclick="loadWeather()">↻ 刷新</button>
       </div>
       <div class="badges" id="headerBadges">
         <span class="pill accent">ECMWF / GFS 同源</span>
@@ -302,21 +339,22 @@
       </div>
     </div>
 
-    <div class="section-title">
-      <span>📅 未来 5 天总览（点击某天跳转到对应 3 小时详情）</span>
+    <div class="day-strip-wrap">
+      <div class="day-strip" id="dayStrip"></div>
     </div>
-    <div class="daily-grid" id="dailyGrid"></div>
+    <div class="progress-track">
+      <div class="progress-thumb" id="progressThumb"></div>
+    </div>
 
     <div class="table-card">
-      <div class="day-tabs" id="dayTabs"></div>
       <div class="scroll-wrap" id="scrollWrap">
-        <div id="tableArea"><div class="loading">正在加载逐 3 小时雪况表...</div></div>
+        <div id="tableArea"><div class="loading">正在加载未来 6 天逐 3 小时雪况表...</div></div>
       </div>
     </div>
 
     <div class="footer">
       高亮列为滑雪营业时段（10:00–17:00 北京时间） · 山顶阵风 ≥45km/h 需留意高山缆车通知<br />
-      数据源：Open-Meteo（整合 ECMWF / GFS / ICON） · 收藏本页随时查看，无需翻墙
+      风速单位 km/h · 降雪单位 cm/3h · 气温单位 °C · 数据源 Open-Meteo（ECMWF / GFS / ICON）
     </div>
   </div>
 
@@ -326,10 +364,15 @@ const RESORT = {
   lon: 90.08,
   summitElev: 3041,
   baseElev: 1900,
-  days: 5,
+  days: 6,
   tz: "Asia/Shanghai"
 };
 const WEEKDAYS = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+
+let activeDayIdx = 0;
+let isProgrammaticScroll = false;
+let programmaticTimer = null;
+let scrollRaf = null;
 
 function tempColor(t) {
   if (t == null) return "#274152";
@@ -364,36 +407,36 @@ function flakeSvg(cx, cy, r, color, sw) {
   </g>`;
 }
 
-function weatherSvg(code, hour) {
+function weatherSvg(code, hour, size = 22) {
   const isNight = hour < 8 || hour >= 20;
   const c = Number(code);
   if ([71, 73, 75, 77, 85, 86].includes(c)) {
     const heavy = [73, 75, 86].includes(c);
     const flakes = heavy
-      ? flakeSvg(11.5, 24.5, 3.3, "#9BE8FF", 1.25) + flakeSvg(20.5, 24.5, 3.3, "#FFFFFF", 1.25)
-      : flakeSvg(16.0, 24.8, 3.6, "#9BE8FF", 1.3);
-    return `<svg viewBox="0 0 32 32" width="28" height="28"><path d="M9.5 18.2h13a4.3 4.3 0 0 0 .5-8.57A6.2 6.2 0 0 0 10.4 8.3a4.6 4.6 0 0 0-.9 9.9Z" fill="#FFFFFF"/>${flakes}</svg>`;
+      ? flakeSvg(11.5, 24.5, 3.3, "#9BE8FF", 1.35) + flakeSvg(20.5, 24.5, 3.3, "#FFFFFF", 1.35)
+      : flakeSvg(16.0, 24.8, 3.6, "#9BE8FF", 1.4);
+    return `<svg viewBox="0 0 32 32" width="${size}" height="${size}"><path d="M9.5 18.2h13a4.3 4.3 0 0 0 .5-8.57A6.2 6.2 0 0 0 10.4 8.3a4.6 4.6 0 0 0-.9 9.9Z" fill="#FFFFFF"/>${flakes}</svg>`;
   }
   if ([51,53,55,56,57,61,63,65,66,67,80,81,82].includes(c)) {
-    return `<svg viewBox="0 0 32 30" width="26" height="24"><path d="M9.5 19h13a4.5 4.5 0 0 0 .5-8.97A6.5 6.5 0 0 0 10.4 8.6 4.8 4.8 0 0 0 9.5 19Z" fill="#E2EEF6"/><line x1="12" y1="21.5" x2="10.5" y2="25.5" stroke="#5CC8FF" stroke-width="1.8" stroke-linecap="round"/><line x1="17" y1="21.5" x2="15.5" y2="25.5" stroke="#5CC8FF" stroke-width="1.8" stroke-linecap="round"/><line x1="22" y1="21.5" x2="20.5" y2="25.5" stroke="#5CC8FF" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+    return `<svg viewBox="0 0 32 30" width="${size}" height="${size}"><path d="M9.5 19h13a4.5 4.5 0 0 0 .5-8.97A6.5 6.5 0 0 0 10.4 8.6 4.8 4.8 0 0 0 9.5 19Z" fill="#E2EEF6"/><line x1="12" y1="21.5" x2="10.5" y2="25.5" stroke="#5CC8FF" stroke-width="1.8" stroke-linecap="round"/><line x1="17" y1="21.5" x2="15.5" y2="25.5" stroke="#5CC8FF" stroke-width="1.8" stroke-linecap="round"/><line x1="22" y1="21.5" x2="20.5" y2="25.5" stroke="#5CC8FF" stroke-width="1.8" stroke-linecap="round"/></svg>`;
   }
   if (c === 0) {
-    if (isNight) return `<svg viewBox="0 0 32 30" width="26" height="24"><path d="M20.5 18.8A7.5 7.5 0 0 1 11.2 9.5a7.5 7.5 0 1 0 9.3 9.3Z" fill="#8FBAD8"/></svg>`;
-    return `<svg viewBox="0 0 32 30" width="26" height="24"><circle cx="16" cy="15" r="5.5" fill="#FFD166"/><g stroke="#FFD166" stroke-width="1.8" stroke-linecap="round"><line x1="16" y1="5.5" x2="16" y2="7.8"/><line x1="16" y1="22.2" x2="16" y2="24.5"/><line x1="6.5" y1="15" x2="8.8" y2="15"/><line x1="23.2" y1="15" x2="25.5" y2="15"/><line x1="9.3" y1="8.3" x2="10.9" y2="9.9"/><line x1="21.1" y1="20.1" x2="22.7" y2="21.7"/><line x1="22.7" y1="8.3" x2="21.1" y2="9.9"/><line x1="10.9" y1="20.1" x2="9.3" y2="21.7"/></g></svg>`;
+    if (isNight) return `<svg viewBox="0 0 32 30" width="${size}" height="${size}"><path d="M20.5 18.8A7.5 7.5 0 0 1 11.2 9.5a7.5 7.5 0 1 0 9.3 9.3Z" fill="#8FBAD8"/></svg>`;
+    return `<svg viewBox="0 0 32 30" width="${size}" height="${size}"><circle cx="16" cy="15" r="5.5" fill="#FFD166"/><g stroke="#FFD166" stroke-width="1.8" stroke-linecap="round"><line x1="16" y1="5.5" x2="16" y2="7.8"/><line x1="16" y1="22.2" x2="16" y2="24.5"/><line x1="6.5" y1="15" x2="8.8" y2="15"/><line x1="23.2" y1="15" x2="25.5" y2="15"/><line x1="9.3" y1="8.3" x2="10.9" y2="9.9"/><line x1="21.1" y1="20.1" x2="22.7" y2="21.7"/><line x1="22.7" y1="8.3" x2="21.1" y2="9.9"/><line x1="10.9" y1="20.1" x2="9.3" y2="21.7"/></g></svg>`;
   }
   if (c === 1 || c === 2) {
-    if (isNight) return `<svg viewBox="0 0 32 30" width="26" height="24"><path d="M22 12.5a5 5 0 0 1-6-6 5 5 0 1 0 6 6Z" fill="#8FBAD8"/><path d="M9 22h13a4 4 0 0 0 .4-7.98A5.6 5.6 0 0 0 11.4 13a4.2 4.2 0 0 0-2.4 9Z" fill="#E8F1F8"/></svg>`;
-    return `<svg viewBox="0 0 32 30" width="26" height="24"><circle cx="20.5" cy="11" r="4.2" fill="#FFD166"/><path d="M8.5 22h13a4 4 0 0 0 .4-7.98A5.6 5.6 0 0 0 10.9 13a4.2 4.2 0 0 0-2.4 9Z" fill="#FFFFFF"/></svg>`;
+    if (isNight) return `<svg viewBox="0 0 32 30" width="${size}" height="${size}"><path d="M22 12.5a5 5 0 0 1-6-6 5 5 0 1 0 6 6Z" fill="#8FBAD8"/><path d="M9 22h13a4 4 0 0 0 .4-7.98A5.6 5.6 0 0 0 11.4 13a4.2 4.2 0 0 0-2.4 9Z" fill="#E8F1F8"/></svg>`;
+    return `<svg viewBox="0 0 32 30" width="${size}" height="${size}"><circle cx="20.5" cy="11" r="4.2" fill="#FFD166"/><path d="M8.5 22h13a4 4 0 0 0 .4-7.98A5.6 5.6 0 0 0 10.9 13a4.2 4.2 0 0 0-2.4 9Z" fill="#FFFFFF"/></svg>`;
   }
   if (c === 45 || c === 48) {
-    return `<svg viewBox="0 0 32 30" width="26" height="24"><g stroke="#C6DAE8" stroke-width="2.2" stroke-linecap="round"><line x1="7" y1="11" x2="25" y2="11"/><line x1="5" y1="15.5" x2="27" y2="15.5"/><line x1="8" y1="20" x2="24" y2="20"/></g></svg>`;
+    return `<svg viewBox="0 0 32 30" width="${size}" height="${size}"><g stroke="#C6DAE8" stroke-width="2.2" stroke-linecap="round"><line x1="7" y1="11" x2="25" y2="11"/><line x1="5" y1="15.5" x2="27" y2="15.5"/><line x1="8" y1="20" x2="24" y2="20"/></g></svg>`;
   }
-  return `<svg viewBox="0 0 32 30" width="26" height="24"><path d="M9 21h14a4.5 4.5 0 0 0 .5-8.97A6.5 6.5 0 0 0 10.9 10.6 4.8 4.8 0 0 0 9 21Z" fill="#DDE9F2"/></svg>`;
+  return `<svg viewBox="0 0 32 30" width="${size}" height="${size}"><path d="M9 21h14a4.5 4.5 0 0 0 .5-8.97A6.5 6.5 0 0 0 10.9 10.6 4.8 4.8 0 0 0 9 21Z" fill="#DDE9F2"/></svg>`;
 }
 
 function windArrowSvg(degFrom) {
   const rot = Math.round(((degFrom || 0) + 180) % 360);
-  return `<svg viewBox="0 0 24 24" width="17" height="17" style="transform:rotate(${rot}deg)"><path d="M12 4l4.5 6.5h-3v9.5h-3v-9.5h-3L12 4z" fill="#D5E7F5"/></svg>`;
+  return `<svg viewBox="0 0 24 24" width="14" height="14" style="transform:rotate(${rot}deg)"><path d="M12 4l4.5 6.5h-3v9.5h-3v-9.5h-3L12 4z" fill="#D5E7F5"/></svg>`;
 }
 
 function buildUrl(elev) {
@@ -413,17 +456,64 @@ function parseDateLabel(dateStr, idx) {
   const [y, m, d] = dateStr.split("-").map(Number);
   const dt = new Date(y, m - 1, d);
   const wd = idx === 0 ? "今天" : (idx === 1 ? "明天" : WEEKDAYS[dt.getDay()]);
-  return { short: `${m}/${d} ${wd}`, full: `${m}月${d}日 ${WEEKDAYS[dt.getDay()]}` };
+  return { wd, md: `${m}/${d}`, full: `${m}月${d}日 ${WEEKDAYS[dt.getDay()]}` };
+}
+
+function setActiveDayUI(dayIdx) {
+  if (activeDayIdx === dayIdx) return;
+  activeDayIdx = dayIdx;
+  document.querySelectorAll(".day-card").forEach(el => {
+    el.classList.toggle("active", Number(el.dataset.day) === dayIdx);
+  });
+}
+
+function updateProgressAndSyncDay() {
+  const wrap = document.getElementById("scrollWrap");
+  const thumb = document.getElementById("progressThumb");
+  if (!wrap || !thumb) return;
+
+  const maxScroll = Math.max(1, wrap.scrollWidth - wrap.clientWidth);
+  const visibleRatio = Math.min(1, wrap.clientWidth / Math.max(1, wrap.scrollWidth));
+  const thumbW = Math.max(14, visibleRatio * 100);
+  const progress = Math.min(1, Math.max(0, wrap.scrollLeft / maxScroll));
+  thumb.style.width = `${thumbW}%`;
+  thumb.style.left = `${progress * (100 - thumbW)}%`;
+
+  if (isProgrammaticScroll) return;
+
+  // 反向联动：根据当前视口最左侧对应的日期列，自动高亮上方日期卡片
+  const stickyEl = wrap.querySelector(".sticky-col");
+  const stickyW = stickyEl ? stickyEl.offsetWidth : 48;
+  // 取视口左起偏右一点作为判断基准，滑动过半天或进入下一天时自然切换
+  const probeX = wrap.scrollLeft + stickyW + 40;
+  let matchedDay = 0;
+  for (let i = 0; i < RESORT.days; i++) {
+    const col = document.getElementById(`day-col-${i}`);
+    if (col && col.offsetLeft <= probeX) {
+      matchedDay = i;
+    }
+  }
+  // 滚到最右侧尽头时，直接高亮最后一天
+  if (wrap.scrollLeft >= maxScroll - 8) {
+    matchedDay = RESORT.days - 1;
+  }
+  setActiveDayUI(matchedDay);
 }
 
 function jumpToDay(dayIdx) {
-  document.querySelectorAll(".day-tab, .daily-card").forEach(el => {
-    el.classList.toggle("active", Number(el.dataset.day) === dayIdx);
-  });
+  setActiveDayUI(dayIdx);
   const target = document.getElementById(`day-col-${dayIdx}`);
   const wrap = document.getElementById("scrollWrap");
   if (target && wrap) {
-    wrap.scrollTo({ left: Math.max(0, target.offsetLeft - 82), behavior: "smooth" });
+    const stickyEl = wrap.querySelector(".sticky-col");
+    const stickyW = stickyEl ? stickyEl.offsetWidth : 48;
+    isProgrammaticScroll = true;
+    clearTimeout(programmaticTimer);
+    wrap.scrollTo({ left: Math.max(0, target.offsetLeft - stickyW), behavior: "smooth" });
+    programmaticTimer = setTimeout(() => {
+      isProgrammaticScroll = false;
+      updateProgressAndSyncDay();
+    }, 450);
   }
 }
 
@@ -439,11 +529,11 @@ async function loadWeather() {
     renderAll(summit, base);
     const now = new Date();
     const hm = `${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
-    document.getElementById("statusLine").textContent = `刚刚更新 ${hm} · 温度 °C · 降雪 cm/3h · 左右滑动看 5 天`;
+    document.getElementById("statusLine").textContent = `刚刚更新 ${hm} · 左右滑动与上方 6 天卡片双向联动`;
   } catch (err) {
-    document.getElementById("tableArea").innerHTML = `<div class="error-box">⚠️ 获取气象数据失败：${err.message}<br/><br/>请检查网络后点击右上角「刷新雪况」重试。</div>`;
+    document.getElementById("tableArea").innerHTML = `<div class="error-box">⚠️ 获取气象数据失败：${err.message}<br/><br/>请检查网络后点击右上角「刷新」重试。</div>`;
   } finally {
-    btn.textContent = "↻ 刷新雪况";
+    btn.textContent = "↻ 刷新";
     btn.disabled = false;
   }
 }
@@ -452,52 +542,42 @@ function renderAll(summit, base) {
   const sd = summit.daily, bd = base.daily;
   const sh = summit.hourly, bh = base.hourly;
 
-  // Header badges
-  const snow5d = sd.snowfall_sum.reduce((a, b) => a + Number(b || 0), 0);
+  const snow6d = sd.snowfall_sum.reduce((a, b) => a + Number(b || 0), 0);
   const todaySnow = Number(sd.snowfall_sum[0] || 0);
   const depths = (sh.snow_depth || []).slice(0, 24).filter(v => v != null);
   const depthCm = depths.length ? Math.round(depths[depths.length - 1] * 100) : null;
   document.getElementById("headerBadges").innerHTML = `
     <span class="pill accent">ECMWF / GFS 同源</span>
-    <span class="pill snow">今日降雪 ${todaySnow.toFixed(1)}cm · 5日累计 ${snow5d.toFixed(1)}cm</span>
-    ${depthCm != null ? `<span class="pill">山顶参考积雪 ${depthCm}cm</span>` : ""}
+    <span class="pill snow">今日雪 ${todaySnow.toFixed(1)}cm · 6日累计 ${snow6d.toFixed(1)}cm</span>
+    ${depthCm != null ? `<span class="pill">山顶积雪 ${depthCm}cm</span>` : ""}
   `;
 
-  // 5-day overview cards & tabs
-  let cardsHtml = "", tabsHtml = "";
+  // 顶部 6 天紧凑交互卡片
+  let cardsHtml = "";
   sd.time.forEach((dStr, idx) => {
     const lb = parseDateLabel(dStr, idx);
     const sMin = Math.round(sd.temperature_2m_min[idx]);
     const sMax = Math.round(sd.temperature_2m_max[idx]);
-    const bMin = Math.round(bd.temperature_2m_min[idx]);
-    const bMax = Math.round(bd.temperature_2m_max[idx]);
     const snow = Number(sd.snowfall_sum[idx] || 0);
-    const gust = Math.round(sd.wind_gusts_10m_max[idx] || 0);
     const code = Number(sd.weather_code[idx]);
 
-    let tags = "";
-    if (snow >= 3) tags += `<span class="tag snow">❄ 粉雪 ${snow.toFixed(1)}cm</span>`;
-    else if (snow >= 0.5) tags += `<span class="tag snow">❄ ${snow.toFixed(1)}cm</span>`;
-    if (code === 0 && gust < 35) tags += `<span class="tag sun">☀ 蓝鸟日</span>`;
-    if (gust >= 45) tags += `<span class="tag wind">💨 阵风${gust}</span>`;
-    if (!tags) tags = `<span class="tag muted">无明显降雪</span>`;
+    let subBadge = `<div class="dc-snow">无雪</div>`;
+    if (snow >= 0.5) subBadge = `<div class="dc-snow has-snow">❄${snow.toFixed(1)}cm</div>`;
+    else if (code === 0) subBadge = `<div class="dc-snow sun">☀蓝鸟</div>`;
 
     cardsHtml += `
-      <div class="daily-card ${idx === 0 ? "active" : ""}" data-day="${idx}" onclick="jumpToDay(${idx})">
-        <div class="daily-top">
-          <span class="daily-date">${lb.short}</span>
-          ${weatherSvg(code, 13)}
-        </div>
-        <div class="daily-temps">顶 <b>${sMin}°~${sMax}°C</b></div>
-        <div class="daily-temps sub">底 ${bMin}°~${bMax}°C</div>
-        <div class="daily-tags">${tags}</div>
+      <div class="day-card ${idx === 0 ? "active" : ""}" data-day="${idx}" onclick="jumpToDay(${idx})">
+        <div class="dc-wd">${lb.wd}</div>
+        <div class="dc-date">${lb.md}</div>
+        <div class="dc-icon">${weatherSvg(code, 13, 21)}</div>
+        <div class="dc-temp">${sMin}~${sMax}°</div>
+        ${subBadge}
       </div>`;
-    tabsHtml += `<button class="day-tab ${idx === 0 ? "active" : ""}" data-day="${idx}" onclick="jumpToDay(${idx})">${lb.short}</button>`;
   });
-  document.getElementById("dailyGrid").innerHTML = cardsHtml;
-  document.getElementById("dayTabs").innerHTML = tabsHtml;
+  document.getElementById("dayStrip").innerHTML = cardsHtml;
+  activeDayIdx = 0;
 
-  // Build 5 days * 8 slots (3h)
+  // 6 天 × 8 个 3h 节点
   const targetHours = new Set([2, 5, 8, 11, 14, 17, 20, 23]);
   const dayIndexMap = new Map(sd.time.map((d, idx) => [d, idx]));
   const slots = [];
@@ -544,24 +624,24 @@ function renderAll(summit, base) {
     <table>
       <thead>
         <tr>
-          <th class="sticky-col day-header">3h 预报</th>
+          <th class="sticky-col day-header">3h</th>
           ${dayGroups.map((g, idx) => `<th id="day-col-${g.dayIdx}" colspan="${g.count}" class="day-header ${idx > 0 ? "day-sep" : ""}">${g.label}</th>`).join("")}
         </tr>
         <tr>
-          <th class="sticky-col">时间<small>北京时间</small></th>
+          <th class="sticky-col">时间<small>北京</small></th>
           ${slots.map((s, i) => `<th class="hour-header ${ski(s)} ${sep(i)}"><span class="hour-num">${String(s.hour).padStart(2,"0")}</span><span class="hour-sub">时</span></th>`).join("")}
         </tr>
       </thead>
       <tbody>
-        <tr><th class="sticky-col">天气</th>${slots.map((s, i) => `<td class="icon-cell ${ski(s)} ${sep(i)}">${weatherSvg(s.code, s.hour)}</td>`).join("")}</tr>
+        <tr><th class="sticky-col">天气</th>${slots.map((s, i) => `<td class="icon-cell ${ski(s)} ${sep(i)}">${weatherSvg(s.code, s.hour, 22)}</td>`).join("")}</tr>
         <tr><th class="sticky-col">风向</th>${slots.map((s, i) => `<td class="dir-cell ${ski(s)} ${sep(i)}">${windArrowSvg(s.windDir)}</td>`).join("")}</tr>
         <tr><th class="sticky-col">风速<small>km/h</small></th>${slots.map((s, i) => `<td class="heat-cell ${sep(i)}" style="background:${windColor(s.wind)}">${Math.round(s.wind || 0)}</td>`).join("")}</tr>
         <tr><th class="sticky-col">阵风<small>km/h*</small></th>${slots.map((s, i) => `<td class="heat-cell gust-cell ${sep(i)}" style="background:${windColor(s.gust)}">${Math.round(s.gust || 0)}</td>`).join("")}</tr>
-        <tr><th class="sticky-col">山顶气温<small>3100m °C</small></th>${slots.map((s, i) => `<td class="heat-cell temp-cell ${sep(i)}" style="background:${tempColor(s.sTemp)}">${Math.round(s.sTemp)}°</td>`).join("")}</tr>
-        <tr><th class="sticky-col">山顶体感<small>风寒 °C</small></th>${slots.map((s, i) => `<td class="heat-cell temp-cell ${sep(i)}" style="background:${tempColor(s.sFeel)}">${Math.round(s.sFeel)}°</td>`).join("")}</tr>
-        <tr><th class="sticky-col">山脚气温<small>1900m °C</small></th>${slots.map((s, i) => `<td class="heat-cell temp-cell ${sep(i)}" style="background:${tempColor(s.bTemp)}">${Math.round(s.bTemp)}°</td>`).join("")}</tr>
+        <tr><th class="sticky-col">顶°C<small>3100m</small></th>${slots.map((s, i) => `<td class="heat-cell temp-cell ${sep(i)}" style="background:${tempColor(s.sTemp)}">${Math.round(s.sTemp)}°</td>`).join("")}</tr>
+        <tr><th class="sticky-col">体感<small>风寒</small></th>${slots.map((s, i) => `<td class="heat-cell temp-cell ${sep(i)}" style="background:${tempColor(s.sFeel)}">${Math.round(s.sFeel)}°</td>`).join("")}</tr>
+        <tr><th class="sticky-col">底°C<small>1900m</small></th>${slots.map((s, i) => `<td class="heat-cell temp-cell ${sep(i)}" style="background:${tempColor(s.bTemp)}">${Math.round(s.bTemp)}°</td>`).join("")}</tr>
         <tr>
-          <th class="sticky-col">降雪量<small>cm / 3h</small></th>
+          <th class="sticky-col">雪量<small>cm/3h</small></th>
           ${slots.map((s, i) => {
             const h = s.snow3h > 0 ? Math.min(100, Math.round((s.snow3h / maxSnow) * 100)) : 0;
             return `<td class="snow-cell ${ski(s)} ${sep(i)}">
@@ -577,6 +657,16 @@ function renderAll(summit, base) {
       </tbody>
     </table>`;
   document.getElementById("tableArea").innerHTML = html;
+
+  const wrap = document.getElementById("scrollWrap");
+  wrap.onscroll = () => {
+    if (scrollRaf) return;
+    scrollRaf = requestAnimationFrame(() => {
+      scrollRaf = null;
+      updateProgressAndSyncDay();
+    });
+  };
+  requestAnimationFrame(updateProgressAndSyncDay);
 }
 
 loadWeather();
