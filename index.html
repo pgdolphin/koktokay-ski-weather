@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#11212B" />
-  <title>可可托海滑雪天气 · 未来 6 天逐 3 小时雪况</title>
+  <title>钟海豚 · 新疆四大雪场 6 天实时雪况</title>
   <style>
     :root {
       --bg: #11212B;
@@ -28,7 +28,7 @@
       -webkit-font-smoothing: antialiased;
     }
     body {
-      padding: 8px 0 18px;
+      padding: 6px 0 22px;
       min-height: 100vh;
     }
     .app {
@@ -40,7 +40,7 @@
 
     /* 紧凑顶部栏 */
     .header {
-      padding: 8px 12px 10px;
+      padding: 6px 10px 8px;
       background: linear-gradient(180deg, #1A3342 0%, #11212B 100%);
     }
     .header-top {
@@ -54,7 +54,7 @@
       flex: 1;
     }
     .title {
-      font-size: 17px;
+      font-size: 16.5px;
       font-weight: 700;
       letter-spacing: 0.2px;
       white-space: nowrap;
@@ -62,7 +62,7 @@
       text-overflow: ellipsis;
     }
     .subtitle {
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--muted);
       margin-top: 2px;
       white-space: nowrap;
@@ -74,34 +74,63 @@
       color: #4EF2B8;
       border: 1px solid rgba(0, 214, 143, 0.35);
       border-radius: 999px;
-      padding: 5px 11px;
-      font-size: 12px;
+      padding: 4px 10px;
+      font-size: 11.5px;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
     }
     .refresh-btn:active { transform: scale(0.96); }
+
+    /* 四大雪场切换器 */
+    .resort-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 5px;
+      margin-top: 8px;
+      background: rgba(0, 0, 0, 0.22);
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .resort-btn {
+      background: transparent;
+      color: #9BB7C9;
+      border: none;
+      border-radius: 7px;
+      padding: 6px 2px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, color 0.15s;
+    }
+    .resort-btn.active {
+      background: var(--accent);
+      color: #0B251D;
+      box-shadow: 0 2px 8px rgba(0, 214, 143, 0.28);
+    }
+
     .badges {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 8px;
+      gap: 5px;
+      margin-top: 7px;
     }
     .pill {
       background: rgba(255, 255, 255, 0.08);
       color: #DCEAF4;
-      padding: 3px 8px;
+      padding: 2.5px 8px;
       border-radius: 999px;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 600;
     }
-    .pill.accent { background: var(--accent); color: #0B251D; }
     .pill.snow { background: rgba(56, 189, 248, 0.2); color: #8CE0FF; border: 1px solid rgba(56, 189, 248, 0.35); }
 
     /* 6天紧凑交互总览栏（点击跳表 + 滑表反向高亮） */
     .day-strip-wrap {
-      padding: 2px 8px 6px;
+      padding: 2px 8px 5px;
     }
     .day-strip {
       display: grid;
@@ -117,7 +146,7 @@
       cursor: pointer;
       min-width: 0;
       overflow: hidden;
-      transition: border-color 0.15s, background 0.15s, transform 0.1s;
+      transition: border-color 0.15s, background 0.15s;
     }
     .day-card.active {
       border-color: var(--accent);
@@ -132,16 +161,16 @@
     }
     .day-card.active .dc-wd { color: #5CF5C1; }
     .dc-date {
-      font-size: 10px;
+      font-size: 9.5px;
       color: #82A1B5;
       margin-top: 1px;
     }
     .dc-icon {
-      margin: 3px 0 2px;
+      margin: 2px 0;
       display: flex;
       justify-content: center;
       align-items: center;
-      height: 22px;
+      height: 20px;
     }
     .dc-temp {
       font-size: 9.5px;
@@ -151,7 +180,7 @@
       white-space: nowrap;
     }
     .dc-snow {
-      margin-top: 2px;
+      margin-top: 1px;
       font-size: 9.5px;
       font-weight: 600;
       color: #6B899D;
@@ -162,8 +191,8 @@
 
     /* Windy 风格横向滚动进度轨道 */
     .progress-track {
-      height: 6px;
-      margin: 6px 10px 8px;
+      height: 5px;
+      margin: 5px 8px 7px;
       background: rgba(255, 255, 255, 0.08);
       border-radius: 999px;
       position: relative;
@@ -225,7 +254,7 @@
     }
     .sticky-col small {
       display: block;
-      font-size: 9px;
+      font-size: 8.5px;
       font-weight: 500;
       color: #6B899D;
     }
@@ -253,7 +282,7 @@
     .icon-cell { padding: 4px 0 2px; background: #1C3341; }
     .dir-cell { padding: 2px 0 4px; background: #1C3341; border-bottom: 1px solid var(--border); }
     .heat-cell {
-      height: 29px;
+      height: 28px;
       font-size: 12.5px;
       font-weight: 700;
       color: #FFFFFF;
@@ -261,11 +290,11 @@
       border-bottom: 1px solid rgba(17, 33, 43, 0.45);
       border-right: 1px solid rgba(17, 33, 43, 0.22);
     }
-    .gust-cell { height: 24px; font-size: 11px; font-weight: 600; opacity: 0.92; }
-    .temp-cell { height: 31px; font-size: 13px; }
+    .gust-cell { height: 23px; font-size: 11px; font-weight: 600; opacity: 0.92; }
+    .temp-cell { height: 30px; font-size: 13px; }
     .snow-cell {
       position: relative;
-      height: 44px;
+      height: 42px;
       background: #162B37;
       border-bottom: 1px solid var(--border);
       border-right: 1px solid rgba(255, 255, 255, 0.04);
@@ -286,7 +315,85 @@
     .snow-val { font-size: 12px; font-weight: 700; margin-top: 1px; }
     .snow-val.active { color: #FFFFFF; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45); }
     .snow-val.zero { color: #5C7B90; font-weight: 500; }
-    .meta-cell { height: 23px; font-size: 10.5px; color: #9CB7C9; background: #182D3A; }
+    .meta-cell { height: 22px; font-size: 10.5px; color: #9CB7C9; background: #182D3A; }
+
+    /* 教练私域引流名片 */
+    .coach-card {
+      margin: 12px 10px 6px;
+      padding: 14px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #1B3747 0%, #152936 100%);
+      border: 1px solid rgba(0, 214, 143, 0.3);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+    .coach-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .coach-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: #F4FAFF;
+    }
+    .coach-social {
+      font-size: 11px;
+      font-weight: 600;
+      color: #8CE0FF;
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 2.5px 8px;
+      border-radius: 999px;
+    }
+    .coach-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 9px;
+    }
+    .coach-tag {
+      font-size: 11.5px;
+      color: #D5E8F5;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: 500;
+    }
+    .coach-cta {
+      margin-top: 11px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .wx-id {
+      font-size: 13px;
+      color: #C7DCE9;
+    }
+    .wx-id b {
+      color: #FFFFFF;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: 0.3px;
+    }
+    .copy-wx-btn {
+      background: var(--accent);
+      color: #0B251D;
+      border: none;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: transform 0.1s, background 0.15s;
+    }
+    .copy-wx-btn:active { transform: scale(0.96); }
+    .copy-wx-btn.copied { background: #7DD3FC; color: #0B2230; }
 
     .loading, .error-box {
       text-align: center;
@@ -297,29 +404,31 @@
     .error-box { color: #FF9C8F; }
     .footer {
       text-align: center;
-      padding: 12px 12px 20px;
+      padding: 10px 12px 16px;
       font-size: 11px;
       color: #6B899D;
       line-height: 1.55;
     }
 
-    /* 桌面端宽屏适当放大 */
     @media (min-width: 768px) {
       :root { --sticky-w: 76px; --col-w: 52px; }
       body { padding: 16px; }
       .header { border-radius: 16px; padding: 16px 20px; margin-bottom: 10px; border: 1px solid var(--border); }
       .title { font-size: 20px; }
+      .resort-btn { font-size: 14px; padding: 8px 6px; }
       .day-strip-wrap { padding: 4px 0 8px; }
       .day-strip { gap: 10px; }
       .day-card { padding: 10px 8px; border-radius: 12px; }
       .dc-wd { font-size: 13px; }
-      .dc-temp { font-size: 13px; }
+      .dc-temp { font-size: 13px; letter-spacing: 0; }
+      .dc-snow { font-size: 11.5px; }
       .progress-track { margin: 8px 0 10px; }
       .table-card { border-radius: 16px; border: 1px solid var(--border); }
       .sticky-col { font-size: 12px; text-align: left; padding-left: 10px; }
       .heat-cell { height: 34px; font-size: 14.5px; }
       .temp-cell { height: 36px; font-size: 15px; }
       .snow-cell { height: 52px; }
+      .coach-card { margin: 16px 0 6px; padding: 18px 20px; }
     }
   </style>
 </head>
@@ -328,14 +437,14 @@
     <div class="header">
       <div class="header-top">
         <div class="header-left">
-          <div class="title">🎿 可可托海雪场 · 未来 6 天雪况</div>
+          <div class="title" id="resortTitle">🎿 可可托海 · 未来 6 天雪况</div>
           <div class="subtitle" id="statusLine">正在拉取最新 ECMWF / GFS 同源气象数据...</div>
         </div>
-        <button class="refresh-btn" id="refreshBtn" onclick="loadWeather()">↻ 刷新</button>
+        <button class="refresh-btn" id="refreshBtn" onclick="loadWeather(true)">↻ 刷新</button>
       </div>
+      <div class="resort-tabs" id="resortTabs"></div>
       <div class="badges" id="headerBadges">
-        <span class="pill accent">ECMWF / GFS 同源</span>
-        <span class="pill">山顶 3100m / 山脚 1900m</span>
+        <span class="pill">ECMWF / GFS 同源</span>
       </div>
     </div>
 
@@ -352,27 +461,112 @@
       </div>
     </div>
 
+    <div class="coach-card">
+      <div class="coach-head">
+        <div class="coach-name">🏂 钟海豚 · 新疆滑雪雪况维护</div>
+        <div class="coach-social">抖音 / 小红书同名</div>
+      </div>
+      <div class="coach-tags">
+        <span class="coach-tag">单板教学</span>
+        <span class="coach-tag">新疆雪友群</span>
+        <span class="coach-tag">拼车租房拼酒店</span>
+        <span class="coach-tag">雪具装备推荐</span>
+      </div>
+      <div class="coach-cta">
+        <div class="wx-id">微信：<b>P-G-dolphin</b></div>
+        <button class="copy-wx-btn" id="copyWxBtn" onclick="copyWechat()">📋 一键复制微信号</button>
+      </div>
+    </div>
+
     <div class="footer">
       高亮列为滑雪营业时段（10:00–17:00 北京时间） · 山顶阵风 ≥45km/h 需留意高山缆车通知<br />
-      风速单位 km/h · 降雪单位 cm/3h · 气温单位 °C · 数据源 Open-Meteo（ECMWF / GFS / ICON）
+      风速 km/h · 降雪 cm/3h · 气温 °C · 数据源 Open-Meteo（ECMWF / GFS / ICON）
     </div>
   </div>
 
 <script>
-const RESORT = {
-  lat: 47.18,
-  lon: 90.08,
-  summitElev: 3041,
-  baseElev: 1900,
-  days: 6,
-  tz: "Asia/Shanghai"
-};
-const WEEKDAYS = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+const RESORTS = [
+  {
+    id: "koktokay",
+    shortName: "可可托海",
+    fullName: "可可托海国际滑雪度假区",
+    lat: 47.18,
+    lon: 90.08,
+    summitElev: 3041,
+    summitLabel: "3100m",
+    baseElev: 1900,
+    baseLabel: "1900m"
+  },
+  {
+    id: "hemu",
+    shortName: "禾木",
+    fullName: "禾木吉克普林滑雪度假区",
+    lat: 48.57,
+    lon: 87.48,
+    summitElev: 2848,
+    summitLabel: "2848m",
+    baseElev: 1382,
+    baseLabel: "1382m"
+  },
+  {
+    id: "jiangjunshan",
+    shortName: "将军山",
+    fullName: "阿勒泰将军山滑雪度假区",
+    lat: 47.84,
+    lon: 88.16,
+    summitElev: 1325,
+    summitLabel: "1325m",
+    baseElev: 865,
+    baseLabel: "865m"
+  },
+  {
+    id: "silkroad",
+    shortName: "丝绸之路",
+    fullName: "乌鲁木齐丝绸之路度假区",
+    lat: 43.45,
+    lon: 87.42,
+    summitElev: 2500,
+    summitLabel: "2500m",
+    baseElev: 1800,
+    baseLabel: "1800m"
+  }
+];
 
+const DAYS = 6;
+const TZ = "Asia/Shanghai";
+const WEEKDAYS = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+const CACHE_TTL_MS = 10 * 60 * 1000;
+const weatherCache = new Map();
+
+let currentResort = RESORTS[0];
 let activeDayIdx = 0;
 let isProgrammaticScroll = false;
 let programmaticTimer = null;
 let scrollRaf = null;
+
+function initSelectedResort() {
+  const params = new URLSearchParams(window.location.search);
+  const fromQuery = params.get("resort");
+  const fromStorage = (() => { try { return localStorage.getItem("ski_resort_id"); } catch { return null; } })();
+  const targetId = fromQuery || fromStorage || "koktokay";
+  const found = RESORTS.find(r => r.id === targetId);
+  if (found) currentResort = found;
+}
+
+function renderResortTabs() {
+  document.getElementById("resortTabs").innerHTML = RESORTS.map(r =>
+    `<button class="resort-btn ${r.id === currentResort.id ? "active" : ""}" onclick="selectResort('${r.id}')">${r.shortName}</button>`
+  ).join("");
+}
+
+function selectResort(resortId) {
+  const found = RESORTS.find(r => r.id === resortId);
+  if (!found || found.id === currentResort.id) return;
+  currentResort = found;
+  try { localStorage.setItem("ski_resort_id", resortId); } catch {}
+  renderResortTabs();
+  loadWeather(false);
+}
 
 function tempColor(t) {
   if (t == null) return "#274152";
@@ -439,13 +633,13 @@ function windArrowSvg(degFrom) {
   return `<svg viewBox="0 0 24 24" width="14" height="14" style="transform:rotate(${rot}deg)"><path d="M12 4l4.5 6.5h-3v9.5h-3v-9.5h-3L12 4z" fill="#D5E7F5"/></svg>`;
 }
 
-function buildUrl(elev) {
+function buildUrl(resort, elev) {
   const p = new URLSearchParams({
-    latitude: RESORT.lat,
-    longitude: RESORT.lon,
+    latitude: resort.lat,
+    longitude: resort.lon,
     elevation: elev,
-    timezone: RESORT.tz,
-    forecast_days: RESORT.days,
+    timezone: TZ,
+    forecast_days: DAYS,
     hourly: "temperature_2m,apparent_temperature,snowfall,snow_depth,wind_speed_10m,wind_gusts_10m,wind_direction_10m,cloud_cover,weather_code",
     daily: "weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,wind_gusts_10m_max"
   });
@@ -481,22 +675,15 @@ function updateProgressAndSyncDay() {
 
   if (isProgrammaticScroll) return;
 
-  // 反向联动：根据当前视口最左侧对应的日期列，自动高亮上方日期卡片
   const stickyEl = wrap.querySelector(".sticky-col");
   const stickyW = stickyEl ? stickyEl.offsetWidth : 48;
-  // 取视口左起偏右一点作为判断基准，滑动过半天或进入下一天时自然切换
   const probeX = wrap.scrollLeft + stickyW + 40;
   let matchedDay = 0;
-  for (let i = 0; i < RESORT.days; i++) {
+  for (let i = 0; i < DAYS; i++) {
     const col = document.getElementById(`day-col-${i}`);
-    if (col && col.offsetLeft <= probeX) {
-      matchedDay = i;
-    }
+    if (col && col.offsetLeft <= probeX) matchedDay = i;
   }
-  // 滚到最右侧尽头时，直接高亮最后一天
-  if (wrap.scrollLeft >= maxScroll - 8) {
-    matchedDay = RESORT.days - 1;
-  }
+  if (wrap.scrollLeft >= maxScroll - 8) matchedDay = DAYS - 1;
   setActiveDayUI(matchedDay);
 }
 
@@ -517,42 +704,55 @@ function jumpToDay(dayIdx) {
   }
 }
 
-async function loadWeather() {
+async function loadWeather(forceRefresh = false) {
+  const resort = currentResort;
+  document.getElementById("resortTitle").textContent = `🎿 ${resort.shortName} · 未来 6 天雪况`;
   const btn = document.getElementById("refreshBtn");
+
+  const cached = weatherCache.get(resort.id);
+  if (!forceRefresh && cached && (Date.now() - cached.ts < CACHE_TTL_MS)) {
+    renderAll(resort, cached.summit, cached.base, cached.timeStr);
+    return;
+  }
+
   btn.textContent = "更新中...";
   btn.disabled = true;
+  document.getElementById("statusLine").textContent = `正在拉取 ${resort.fullName} 最新气象数据...`;
   try {
     const [summit, base] = await Promise.all([
-      fetch(buildUrl(RESORT.summitElev)).then(r => { if (!r.ok) throw new Error("API HTTP " + r.status); return r.json(); }),
-      fetch(buildUrl(RESORT.baseElev)).then(r => { if (!r.ok) throw new Error("API HTTP " + r.status); return r.json(); })
+      fetch(buildUrl(resort, resort.summitElev)).then(r => { if (!r.ok) throw new Error("API HTTP " + r.status); return r.json(); }),
+      fetch(buildUrl(resort, resort.baseElev)).then(r => { if (!r.ok) throw new Error("API HTTP " + r.status); return r.json(); })
     ]);
-    renderAll(summit, base);
     const now = new Date();
     const hm = `${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
-    document.getElementById("statusLine").textContent = `刚刚更新 ${hm} · 左右滑动与上方 6 天卡片双向联动`;
+    weatherCache.set(resort.id, { summit, base, ts: Date.now(), timeStr: hm });
+    if (currentResort.id === resort.id) {
+      renderAll(resort, summit, base, hm);
+    }
   } catch (err) {
-    document.getElementById("tableArea").innerHTML = `<div class="error-box">⚠️ 获取气象数据失败：${err.message}<br/><br/>请检查网络后点击右上角「刷新」重试。</div>`;
+    document.getElementById("tableArea").innerHTML = `<div class="error-box">⚠️ 获取 ${resort.shortName} 数据失败：${err.message}<br/><br/>请点击右上角「刷新」重试。</div>`;
   } finally {
     btn.textContent = "↻ 刷新";
     btn.disabled = false;
   }
 }
 
-function renderAll(summit, base) {
-  const sd = summit.daily, bd = base.daily;
+function renderAll(resort, summit, base, hm) {
+  const sd = summit.daily;
   const sh = summit.hourly, bh = base.hourly;
+
+  document.getElementById("statusLine").textContent = `${resort.fullName} · 更新 ${hm} · 滑动与顶部联动`;
 
   const snow6d = sd.snowfall_sum.reduce((a, b) => a + Number(b || 0), 0);
   const todaySnow = Number(sd.snowfall_sum[0] || 0);
   const depths = (sh.snow_depth || []).slice(0, 24).filter(v => v != null);
   const depthCm = depths.length ? Math.round(depths[depths.length - 1] * 100) : null;
   document.getElementById("headerBadges").innerHTML = `
-    <span class="pill accent">ECMWF / GFS 同源</span>
-    <span class="pill snow">今日雪 ${todaySnow.toFixed(1)}cm · 6日累计 ${snow6d.toFixed(1)}cm</span>
-    ${depthCm != null ? `<span class="pill">山顶积雪 ${depthCm}cm</span>` : ""}
+    <span class="pill">顶 ${resort.summitLabel} / 底 ${resort.baseLabel}</span>
+    <span class="pill snow">今日雪 ${todaySnow.toFixed(1)}cm · 6日 ${snow6d.toFixed(1)}cm</span>
+    ${depthCm != null ? `<span class="pill">参考积雪 ${depthCm}cm</span>` : ""}
   `;
 
-  // 顶部 6 天紧凑交互卡片
   let cardsHtml = "";
   sd.time.forEach((dStr, idx) => {
     const lb = parseDateLabel(dStr, idx);
@@ -569,7 +769,7 @@ function renderAll(summit, base) {
       <div class="day-card ${idx === 0 ? "active" : ""}" data-day="${idx}" onclick="jumpToDay(${idx})">
         <div class="dc-wd">${lb.wd}</div>
         <div class="dc-date">${lb.md}</div>
-        <div class="dc-icon">${weatherSvg(code, 13, 21)}</div>
+        <div class="dc-icon">${weatherSvg(code, 13, 20)}</div>
         <div class="dc-temp">${sMin}~${sMax}°</div>
         ${subBadge}
       </div>`;
@@ -577,7 +777,6 @@ function renderAll(summit, base) {
   document.getElementById("dayStrip").innerHTML = cardsHtml;
   activeDayIdx = 0;
 
-  // 6 天 × 8 个 3h 节点
   const targetHours = new Set([2, 5, 8, 11, 14, 17, 20, 23]);
   const dayIndexMap = new Map(sd.time.map((d, idx) => [d, idx]));
   const slots = [];
@@ -637,9 +836,9 @@ function renderAll(summit, base) {
         <tr><th class="sticky-col">风向</th>${slots.map((s, i) => `<td class="dir-cell ${ski(s)} ${sep(i)}">${windArrowSvg(s.windDir)}</td>`).join("")}</tr>
         <tr><th class="sticky-col">风速<small>km/h</small></th>${slots.map((s, i) => `<td class="heat-cell ${sep(i)}" style="background:${windColor(s.wind)}">${Math.round(s.wind || 0)}</td>`).join("")}</tr>
         <tr><th class="sticky-col">阵风<small>km/h*</small></th>${slots.map((s, i) => `<td class="heat-cell gust-cell ${sep(i)}" style="background:${windColor(s.gust)}">${Math.round(s.gust || 0)}</td>`).join("")}</tr>
-        <tr><th class="sticky-col">顶°C<small>3100m</small></th>${slots.map((s, i) => `<td class="heat-cell temp-cell ${sep(i)}" style="background:${tempColor(s.sTemp)}">${Math.round(s.sTemp)}°</td>`).join("")}</tr>
+        <tr><th class="sticky-col">顶°C<small>${resort.summitLabel}</small></th>${slots.map((s, i) => `<td class="heat-cell temp-cell ${sep(i)}" style="background:${tempColor(s.sTemp)}">${Math.round(s.sTemp)}°</td>`).join("")}</tr>
         <tr><th class="sticky-col">体感<small>风寒</small></th>${slots.map((s, i) => `<td class="heat-cell temp-cell ${sep(i)}" style="background:${tempColor(s.sFeel)}">${Math.round(s.sFeel)}°</td>`).join("")}</tr>
-        <tr><th class="sticky-col">底°C<small>1900m</small></th>${slots.map((s, i) => `<td class="heat-cell temp-cell ${sep(i)}" style="background:${tempColor(s.bTemp)}">${Math.round(s.bTemp)}°</td>`).join("")}</tr>
+        <tr><th class="sticky-col">底°C<small>${resort.baseLabel}</small></th>${slots.map((s, i) => `<td class="heat-cell temp-cell ${sep(i)}" style="background:${tempColor(s.bTemp)}">${Math.round(s.bTemp)}°</td>`).join("")}</tr>
         <tr>
           <th class="sticky-col">雪量<small>cm/3h</small></th>
           ${slots.map((s, i) => {
@@ -659,6 +858,7 @@ function renderAll(summit, base) {
   document.getElementById("tableArea").innerHTML = html;
 
   const wrap = document.getElementById("scrollWrap");
+  wrap.scrollLeft = 0;
   wrap.onscroll = () => {
     if (scrollRaf) return;
     scrollRaf = requestAnimationFrame(() => {
@@ -669,7 +869,39 @@ function renderAll(summit, base) {
   requestAnimationFrame(updateProgressAndSyncDay);
 }
 
-loadWeather();
+function copyWechat() {
+  const wx = "P-G-dolphin";
+  const btn = document.getElementById("copyWxBtn");
+  const done = () => {
+    btn.textContent = "✅ 已复制，去微信添加";
+    btn.classList.add("copied");
+    setTimeout(() => {
+      btn.textContent = "📋 一键复制微信号";
+      btn.classList.remove("copied");
+    }, 2500);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(wx).then(done).catch(() => fallbackCopy(wx, done));
+  } else {
+    fallbackCopy(wx, done);
+  }
+}
+
+function fallbackCopy(text, onDone) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); } catch {}
+  document.body.removeChild(ta);
+  onDone();
+}
+
+initSelectedResort();
+renderResortTabs();
+loadWeather(false);
 </script>
 </body>
 </html>
