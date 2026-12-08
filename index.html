@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#13242E" />
+  <title>可可托海滑雪天气 · 未来 5 天逐 3 小时雪况</title>
+  <style>
+    :root {
+      --bg: #11212B;
+      --card: #1A303D;
+      --surface: #162934;
+      --surface-2: #1E3746;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #F1F7FC;
+      --muted: #8FAEC2;
+      --accent: #00D68F;
+      --snow: #38BDF8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      overflow-x: hidden;
+      width: 100%;
+    }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      padding: 12px;
+      min-height: 100vh;
+    }
+    .app {
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .header {
+      background: linear-gradient(135deg, #1E3A4A 0%, #152935 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .header-top > div {
+      min-width: 0;
+      flex: 1;
+    }
+    .title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .subtitle {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .refresh-btn {
+      background: rgba(0, 214, 143, 0.16);
+      color: #4EF2B8;
+      border: 1px solid rgba(0, 214, 143, 0.35);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .refresh-btn:active { transform: scale(0.96); }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 12px;
+    }
+    .pill {
+      background: rgba(255, 255, 255, 0.08);
+      color: #DCEAF4;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .pill.accent { background: var(--accent); color: #0B251D; }
+    .pill.snow { background: rgba(56, 189, 248, 0.2); color: #8CE0FF; border: 1px solid rgba(56, 189, 248, 0.35); }
+
+    /* 5天总览卡片（决定滑几天休几天） */
+    .section-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      margin: 14px 4px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .daily-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(126px, 1fr));
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .daily-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px 11px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .daily-card.active {
+      border-color: var(--accent);
+      background: #1B3846;
+    }
+    .daily-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 5px;
+    }
+    .daily-date { font-size: 13px; font-weight: 700; color: #E8F3FB; }
+    .daily-temps { font-size: 12.5px; color: #D7EAF7; line-height: 1.45; }
+    .daily-temps.sub { font-size: 11.5px; color: #89A8BC; }
+    .daily-tags { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px; }
+    .tag {
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-weight: 600;
+    }
+    .tag.snow { background: rgba(56, 189, 248, 0.22); color: #8CE0FF; }
+    .tag.sun { background: rgba(255, 209, 102, 0.18); color: #FFD97D; }
+    .tag.wind { background: rgba(220, 84, 66, 0.25); color: #FF9C8F; }
+    .tag.muted { background: rgba(255, 255, 255, 0.06); color: #7C9BB0; }
+
+    /* Windy 逐3小时滚动表 */
+    .table-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-top: 12px;
+    }
+    .day-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 10px 12px;
+      background: #152833;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .day-tab {
+      background: rgba(255, 255, 255, 0.07);
+      color: #C7DCE9;
+      border: none;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .day-tab.active {
+      background: var(--accent);
+      color: #0B251D;
+    }
+    .scroll-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      position: relative;
+    }
+    table {
+      border-collapse: separate;
+      border-spacing: 0;
+      width: max-content;
+      min-width: 100%;
+    }
+    th, td {
+      min-width: 56px;
+      text-align: center;
+      vertical-align: middle;
+    }
+    .sticky-col {
+      position: sticky;
+      left: 0;
+      z-index: 4;
+      min-width: 82px;
+      max-width: 82px;
+      width: 82px;
+      text-align: left;
+      padding: 0 6px 0 10px;
+      background: #162934;
+      border-right: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #9BB7C9;
+      line-height: 1.25;
+    }
+    .sticky-col small {
+      display: block;
+      font-size: 10px;
+      font-weight: 500;
+      color: #6B899D;
+    }
+    .day-header {
+      text-align: left;
+      padding: 7px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #8CD4FF;
+      background: #152833;
+      border-bottom: 1px solid var(--border);
+    }
+    .hour-header {
+      padding: 6px 0;
+      background: #192F3C;
+      border-bottom: 1px solid var(--border);
+      color: #C7DCE9;
+      font-weight: 600;
+    }
+    .hour-num { font-size: 13.5px; display: block; line-height: 1.1; }
+    .hour-sub { font-size: 10px; color: #7C9BB0; display: block; margin-top: 1px; }
+    .ski-col { background: rgba(255, 255, 255, 0.055) !important; }
+    .day-sep { border-left: 2px solid rgba(140, 212, 255, 0.35) !important; }
+    .icon-cell { padding: 6px 0 3px; background: #1C3341; }
+    .dir-cell { padding: 3px 0 6px; background: #1C3341; border-bottom: 1px solid var(--border); }
+    .heat-cell {
+      height: 35px;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #FFFFFF;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+      border-bottom: 1px solid rgba(17, 33, 43, 0.45);
+      border-right: 1px solid rgba(17, 33, 43, 0.25);
+    }
+    .gust-cell { height: 29px; font-size: 12.5px; font-weight: 600; opacity: 0.92; }
+    .temp-cell { height: 37px; font-size: 15px; }
+    .snow-cell {
+      position: relative;
+      height: 54px;
+      background: #162B37;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid rgba(255, 255, 255, 0.04);
+      overflow: hidden;
+    }
+    .snow-bar {
+      position: absolute;
+      left: 2px;
+      right: 2px;
+      bottom: 0;
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.72) 0%, rgba(14, 116, 144, 0.32) 100%);
+      border-top: 2px solid #7DD3FC;
+      border-radius: 3px 3px 0 0;
+    }
+    .snow-inner { position: relative; z-index: 2; }
+    .snow-flake { font-size: 11px; color: #BAE6FD; line-height: 1.1; }
+    .snow-flake.empty { color: #46657A; }
+    .snow-val { font-size: 13.5px; font-weight: 700; margin-top: 2px; }
+    .snow-val.active { color: #FFFFFF; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45); }
+    .snow-val.zero { color: #5C7B90; font-weight: 500; }
+    .meta-cell { height: 27px; font-size: 11.5px; color: #9CB7C9; background: #182D3A; }
+
+    .loading, .error-box {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .error-box { color: #FF9C8F; }
+    .footer {
+      text-align: center;
+      padding: 14px 8px 24px;
+      font-size: 11.5px;
+      color: #6B899D;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="header-top">
+        <div>
+          <div class="title">🎿 可可托海雪场 · 未来 5 天雪况</div>
+          <div class="subtitle" id="statusLine">正在拉取最新 ECMWF / GFS 同源气象数据...</div>
+        </div>
+        <button class="refresh-btn" id="refreshBtn" onclick="loadWeather()">↻ 刷新雪况</button>
+      </div>
+      <div class="badges" id="headerBadges">
+        <span class="pill accent">ECMWF / GFS 同源</span>
+        <span class="pill">山顶 3100m / 山脚 1900m</span>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <span>📅 未来 5 天总览（点击某天跳转到对应 3 小时详情）</span>
+    </div>
+    <div class="daily-grid" id="dailyGrid"></div>
+
+    <div class="table-card">
+      <div class="day-tabs" id="dayTabs"></div>
+      <div class="scroll-wrap" id="scrollWrap">
+        <div id="tableArea"><div class="loading">正在加载逐 3 小时雪况表...</div></div>
+      </div>
+    </div>
+
+    <div class="footer">
+      高亮列为滑雪营业时段（10:00–17:00 北京时间） · 山顶阵风 ≥45km/h 需留意高山缆车通知<br />
+      数据源：Open-Meteo（整合 ECMWF / GFS / ICON） · 收藏本页随时查看，无需翻墙
+    </div>
+  </div>
+
+<script>
+const RESORT = {
+  lat: 47.18,
+  lon: 90.08,
+  summitElev: 3041,
+  baseElev: 1900,
+  days: 5,
+  tz: "Asia/Shanghai"
+};
+const WEEKDAYS = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+
+function tempColor(t) {
+  if (t == null) return "#274152";
+  if (t <= -26) return "#3B36C8";
+  if (t <= -22) return "#3B52E8";
+  if (t <= -18) return "#366EF5";
+  if (t <= -14) return "#3288F5";
+  if (t <= -10) return "#38A0F5";
+  if (t <= -6)  return "#4EB8F5";
+  if (t <= -2)  return "#69CEF5";
+  if (t <= 2)   return "#52C9B0";
+  return "#67C97A";
+}
+
+function windColor(k) {
+  if (k == null) return "#274152";
+  if (k < 10) return "#345972";
+  if (k < 18) return "#36738E";
+  if (k < 28) return "#33928A";
+  if (k < 38) return "#45A86E";
+  if (k < 50) return "#D49B2A";
+  return "#DC5442";
+}
+
+function flakeSvg(cx, cy, r, color, sw) {
+  const dx = (r * 0.866).toFixed(2);
+  const dy = (r * 0.5).toFixed(2);
+  return `<g stroke="${color}" stroke-width="${sw}" stroke-linecap="round">
+    <line x1="${cx}" y1="${cy - r}" x2="${cx}" y2="${cy + r}"/>
+    <line x1="${(cx - dx).toFixed(2)}" y1="${(cy - dy).toFixed(2)}" x2="${(cx + +dx).toFixed(2)}" y2="${(cy + +dy).toFixed(2)}"/>
+    <line x1="${(cx - dx).toFixed(2)}" y1="${(cy + +dy).toFixed(2)}" x2="${(cx + +dx).toFixed(2)}" y2="${(cy - dy).toFixed(2)}"/>
+  </g>`;
+}
+
+function weatherSvg(code, hour) {
+  const isNight = hour < 8 || hour >= 20;
+  const c = Number(code);
+  if ([71, 73, 75, 77, 85, 86].includes(c)) {
+    const heavy = [73, 75, 86].includes(c);
+    const flakes = heavy
+      ? flakeSvg(11.5, 24.5, 3.3, "#9BE8FF", 1.25) + flakeSvg(20.5, 24.5, 3.3, "#FFFFFF", 1.25)
+      : flakeSvg(16.0, 24.8, 3.6, "#9BE8FF", 1.3);
+    return `<svg viewBox="0 0 32 32" width="28" height="28"><path d="M9.5 18.2h13a4.3 4.3 0 0 0 .5-8.57A6.2 6.2 0 0 0 10.4 8.3a4.6 4.6 0 0 0-.9 9.9Z" fill="#FFFFFF"/>${flakes}</svg>`;
+  }
+  if ([51,53,55,56,57,61,63,65,66,67,80,81,82].includes(c)) {
+    return `<svg viewBox="0 0 32 30" width="26" height="24"><path d="M9.5 19h13a4.5 4.5 0 0 0 .5-8.97A6.5 6.5 0 0 0 10.4 8.6 4.8 4.8 0 0 0 9.5 19Z" fill="#E2EEF6"/><line x1="12" y1="21.5" x2="10.5" y2="25.5" stroke="#5CC8FF" stroke-width="1.8" stroke-linecap="round"/><line x1="17" y1="21.5" x2="15.5" y2="25.5" stroke="#5CC8FF" stroke-width="1.8" stroke-linecap="round"/><line x1="22" y1="21.5" x2="20.5" y2="25.5" stroke="#5CC8FF" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+  }
+  if (c === 0) {
+    if (isNight) return `<svg viewBox="0 0 32 30" width="26" height="24"><path d="M20.5 18.8A7.5 7.5 0 0 1 11.2 9.5a7.5 7.5 0 1 0 9.3 9.3Z" fill="#8FBAD8"/></svg>`;
+    return `<svg viewBox="0 0 32 30" width="26" height="24"><circle cx="16" cy="15" r="5.5" fill="#FFD166"/><g stroke="#FFD166" stroke-width="1.8" stroke-linecap="round"><line x1="16" y1="5.5" x2="16" y2="7.8"/><line x1="16" y1="22.2" x2="16" y2="24.5"/><line x1="6.5" y1="15" x2="8.8" y2="15"/><line x1="23.2" y1="15" x2="25.5" y2="15"/><line x1="9.3" y1="8.3" x2="10.9" y2="9.9"/><line x1="21.1" y1="20.1" x2="22.7" y2="21.7"/><line x1="22.7" y1="8.3" x2="21.1" y2="9.9"/><line x1="10.9" y1="20.1" x2="9.3" y2="21.7"/></g></svg>`;
+  }
+  if (c === 1 || c === 2) {
+    if (isNight) return `<svg viewBox="0 0 32 30" width="26" height="24"><path d="M22 12.5a5 5 0 0 1-6-6 5 5 0 1 0 6 6Z" fill="#8FBAD8"/><path d="M9 22h13a4 4 0 0 0 .4-7.98A5.6 5.6 0 0 0 11.4 13a4.2 4.2 0 0 0-2.4 9Z" fill="#E8F1F8"/></svg>`;
+    return `<svg viewBox="0 0 32 30" width="26" height="24"><circle cx="20.5" cy="11" r="4.2" fill="#FFD166"/><path d="M8.5 22h13a4 4 0 0 0 .4-7.98A5.6 5.6 0 0 0 10.9 13a4.2 4.2 0 0 0-2.4 9Z" fill="#FFFFFF"/></svg>`;
+  }
+  if (c === 45 || c === 48) {
+    return `<svg viewBox="0 0 32 30" width="26" height="24"><g stroke="#C6DAE8" stroke-width="2.2" stroke-linecap="round"><line x1="7" y1="11" x2="25" y2="11"/><line x1="5" y1="15.5" x2="27" y2="15.5"/><line x1="8" y1="20" x2="24" y2="20"/></g></svg>`;
+  }
+  return `<svg viewBox="0 0 32 30" width="26" height="24"><path d="M9 21h14a4.5 4.5 0 0 0 .5-8.97A6.5 6.5 0 0 0 10.9 10.6 4.8 4.8 0 0 0 9 21Z" fill="#DDE9F2"/></svg>`;
+}
+
+function windArrowSvg(degFrom) {
+  const rot = Math.round(((degFrom || 0) + 180) % 360);
+  return `<svg viewBox="0 0 24 24" width="17" height="17" style="transform:rotate(${rot}deg)"><path d="M12 4l4.5 6.5h-3v9.5h-3v-9.5h-3L12 4z" fill="#D5E7F5"/></svg>`;
+}
+
+function buildUrl(elev) {
+  const p = new URLSearchParams({
+    latitude: RESORT.lat,
+    longitude: RESORT.lon,
+    elevation: elev,
+    timezone: RESORT.tz,
+    forecast_days: RESORT.days,
+    hourly: "temperature_2m,apparent_temperature,snowfall,snow_depth,wind_speed_10m,wind_gusts_10m,wind_direction_10m,cloud_cover,weather_code",
+    daily: "weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,wind_gusts_10m_max"
+  });
+  return `https://api.open-meteo.com/v1/forecast?${p.toString()}`;
+}
+
+function parseDateLabel(dateStr, idx) {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  const dt = new Date(y, m - 1, d);
+  const wd = idx === 0 ? "今天" : (idx === 1 ? "明天" : WEEKDAYS[dt.getDay()]);
+  return { short: `${m}/${d} ${wd}`, full: `${m}月${d}日 ${WEEKDAYS[dt.getDay()]}` };
+}
+
+function jumpToDay(dayIdx) {
+  document.querySelectorAll(".day-tab, .daily-card").forEach(el => {
+    el.classList.toggle("active", Number(el.dataset.day) === dayIdx);
+  });
+  const target = document.getElementById(`day-col-${dayIdx}`);
+  const wrap = document.getElementById("scrollWrap");
+  if (target && wrap) {
+    wrap.scrollTo({ left: Math.max(0, target.offsetLeft - 82), behavior: "smooth" });
+  }
+}
+
+async function loadWeather() {
+  const btn = document.getElementById("refreshBtn");
+  btn.textContent = "更新中...";
+  btn.disabled = true;
+  try {
+    const [summit, base] = await Promise.all([
+      fetch(buildUrl(RESORT.summitElev)).then(r => { if (!r.ok) throw new Error("API HTTP " + r.status); return r.json(); }),
+      fetch(buildUrl(RESORT.baseElev)).then(r => { if (!r.ok) throw new Error("API HTTP " + r.status); return r.json(); })
+    ]);
+    renderAll(summit, base);
+    const now = new Date();
+    const hm = `${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
+    document.getElementById("statusLine").textContent = `刚刚更新 ${hm} · 温度 °C · 降雪 cm/3h · 左右滑动看 5 天`;
+  } catch (err) {
+    document.getElementById("tableArea").innerHTML = `<div class="error-box">⚠️ 获取气象数据失败：${err.message}<br/><br/>请检查网络后点击右上角「刷新雪况」重试。</div>`;
+  } finally {
+    btn.textContent = "↻ 刷新雪况";
+    btn.disabled = false;
+  }
+}
+
+function renderAll(summit, base) {
+  const sd = summit.daily, bd = base.daily;
+  const sh = summit.hourly, bh = base.hourly;
+
+  // Header badges
+  const snow5d = sd.snowfall_sum.reduce((a, b) => a + Number(b || 0), 0);
+  const todaySnow = Number(sd.snowfall_sum[0] || 0);
+  const depths = (sh.snow_depth || []).slice(0, 24).filter(v => v != null);
+  const depthCm = depths.length ? Math.round(depths[depths.length - 1] * 100) : null;
+  document.getElementById("headerBadges").innerHTML = `
+    <span class="pill accent">ECMWF / GFS 同源</span>
+    <span class="pill snow">今日降雪 ${todaySnow.toFixed(1)}cm · 5日累计 ${snow5d.toFixed(1)}cm</span>
+    ${depthCm != null ? `<span class="pill">山顶参考积雪 ${depthCm}cm</span>` : ""}
+  `;
+
+  // 5-day overview cards & tabs
+  let cardsHtml = "", tabsHtml = "";
+  sd.time.forEach((dStr, idx) => {
+    const lb = parseDateLabel(dStr, idx);
+    const sMin = Math.round(sd.temperature_2m_min[idx]);
+    const sMax = Math.round(sd.temperature_2m_max[idx]);
+    const bMin = Math.round(bd.temperature_2m_min[idx]);
+    const bMax = Math.round(bd.temperature_2m_max[idx]);
+    const snow = Number(sd.snowfall_sum[idx] || 0);
+    const gust = Math.round(sd.wind_gusts_10m_max[idx] || 0);
+    const code = Number(sd.weather_code[idx]);
+
+    let tags = "";
+    if (snow >= 3) tags += `<span class="tag snow">❄ 粉雪 ${snow.toFixed(1)}cm</span>`;
+    else if (snow >= 0.5) tags += `<span class="tag snow">❄ ${snow.toFixed(1)}cm</span>`;
+    if (code === 0 && gust < 35) tags += `<span class="tag sun">☀ 蓝鸟日</span>`;
+    if (gust >= 45) tags += `<span class="tag wind">💨 阵风${gust}</span>`;
+    if (!tags) tags = `<span class="tag muted">无明显降雪</span>`;
+
+    cardsHtml += `
+      <div class="daily-card ${idx === 0 ? "active" : ""}" data-day="${idx}" onclick="jumpToDay(${idx})">
+        <div class="daily-top">
+          <span class="daily-date">${lb.short}</span>
+          ${weatherSvg(code, 13)}
+        </div>
+        <div class="daily-temps">顶 <b>${sMin}°~${sMax}°C</b></div>
+        <div class="daily-temps sub">底 ${bMin}°~${bMax}°C</div>
+        <div class="daily-tags">${tags}</div>
+      </div>`;
+    tabsHtml += `<button class="day-tab ${idx === 0 ? "active" : ""}" data-day="${idx}" onclick="jumpToDay(${idx})">${lb.short}</button>`;
+  });
+  document.getElementById("dailyGrid").innerHTML = cardsHtml;
+  document.getElementById("dayTabs").innerHTML = tabsHtml;
+
+  // Build 5 days * 8 slots (3h)
+  const targetHours = new Set([2, 5, 8, 11, 14, 17, 20, 23]);
+  const dayIndexMap = new Map(sd.time.map((d, idx) => [d, idx]));
+  const slots = [];
+  sh.time.forEach((tStr, i) => {
+    const [datePart, timePart] = tStr.split("T");
+    if (!dayIndexMap.has(datePart)) return;
+    const hour = Number(timePart.split(":")[0]);
+    if (!targetHours.has(hour)) return;
+    let snow3h = 0;
+    for (let k = Math.max(0, i - 2); k <= i; k++) snow3h += Number(sh.snowfall[k] || 0);
+    const dIdx = dayIndexMap.get(datePart);
+    slots.push({
+      date: datePart,
+      dayIdx: dIdx,
+      dateLabel: parseDateLabel(datePart, dIdx).full,
+      hour,
+      isSki: hour >= 10 && hour <= 17,
+      code: sh.weather_code[i],
+      windDir: sh.wind_direction_10m[i],
+      wind: sh.wind_speed_10m[i],
+      gust: sh.wind_gusts_10m[i],
+      sTemp: sh.temperature_2m[i],
+      sFeel: sh.apparent_temperature[i],
+      bTemp: bh.temperature_2m[i],
+      snow3h: Math.round(snow3h * 10) / 10,
+      cloud: sh.cloud_cover[i]
+    });
+  });
+
+  const maxSnow = Math.max(1.5, ...slots.map(s => s.snow3h));
+  const dayGroups = [];
+  slots.forEach(s => {
+    if (dayGroups.length && dayGroups[dayGroups.length - 1].dayIdx === s.dayIdx) {
+      dayGroups[dayGroups.length - 1].count++;
+    } else {
+      dayGroups.push({ dayIdx: s.dayIdx, label: s.dateLabel, count: 1 });
+    }
+  });
+
+  const sep = (i) => (i > 0 && slots[i].date !== slots[i - 1].date) ? "day-sep" : "";
+  const ski = (s) => s.isSki ? "ski-col" : "";
+
+  const html = `
+    <table>
+      <thead>
+        <tr>
+          <th class="sticky-col day-header">3h 预报</th>
+          ${dayGroups.map((g, idx) => `<th id="day-col-${g.dayIdx}" colspan="${g.count}" class="day-header ${idx > 0 ? "day-sep" : ""}">${g.label}</th>`).join("")}
+        </tr>
+        <tr>
+          <th class="sticky-col">时间<small>北京时间</small></th>
+          ${slots.map((s, i) => `<th class="hour-header ${ski(s)} ${sep(i)}"><span class="hour-num">${String(s.hour).padStart(2,"0")}</span><span class="hour-sub">时</span></th>`).join("")}
+        </tr>
+      </thead>
+      <tbody>
+        <tr><th class="sticky-col">天气</th>${slots.map((s, i) => `<td class="icon-cell ${ski(s)} ${sep(i)}">${weatherSvg(s.code, s.hour)}</td>`).join("")}</tr>
+        <tr><th class="sticky-col">风向</th>${slots.map((s, i) => `<td class="dir-cell ${ski(s)} ${sep(i)}">${windArrowSvg(s.windDir)}</td>`).join("")}</tr>
+        <tr><th class="sticky-col">风速<small>km/h</small></th>${slots.map((s, i) => `<td class="heat-cell ${sep(i)}" style="background:${windColor(s.wind)}">${Math.round(s.wind || 0)}</td>`).join("")}</tr>
+        <tr><th class="sticky-col">阵风<small>km/h*</small></th>${slots.map((s, i) => `<td class="heat-cell gust-cell ${sep(i)}" style="background:${windColor(s.gust)}">${Math.round(s.gust || 0)}</td>`).join("")}</tr>
+        <tr><th class="sticky-col">山顶气温<small>3100m °C</small></th>${slots.map((s, i) => `<td class="heat-cell temp-cell ${sep(i)}" style="background:${tempColor(s.sTemp)}">${Math.round(s.sTemp)}°</td>`).join("")}</tr>
+        <tr><th class="sticky-col">山顶体感<small>风寒 °C</small></th>${slots.map((s, i) => `<td class="heat-cell temp-cell ${sep(i)}" style="background:${tempColor(s.sFeel)}">${Math.round(s.sFeel)}°</td>`).join("")}</tr>
+        <tr><th class="sticky-col">山脚气温<small>1900m °C</small></th>${slots.map((s, i) => `<td class="heat-cell temp-cell ${sep(i)}" style="background:${tempColor(s.bTemp)}">${Math.round(s.bTemp)}°</td>`).join("")}</tr>
+        <tr>
+          <th class="sticky-col">降雪量<small>cm / 3h</small></th>
+          ${slots.map((s, i) => {
+            const h = s.snow3h > 0 ? Math.min(100, Math.round((s.snow3h / maxSnow) * 100)) : 0;
+            return `<td class="snow-cell ${ski(s)} ${sep(i)}">
+              <div class="snow-bar" style="height:${h}%"></div>
+              <div class="snow-inner">
+                <div class="snow-flake ${s.snow3h > 0 ? "" : "empty"}">${s.snow3h > 0 ? "❄" : "·"}</div>
+                <div class="snow-val ${s.snow3h > 0 ? "active" : "zero"}">${s.snow3h > 0 ? s.snow3h.toFixed(1) : "0"}</div>
+              </div>
+            </td>`;
+          }).join("")}
+        </tr>
+        <tr><th class="sticky-col">云量<small>%</small></th>${slots.map((s, i) => `<td class="meta-cell ${ski(s)} ${sep(i)}">${Math.round(s.cloud || 0)}%</td>`).join("")}</tr>
+      </tbody>
+    </table>`;
+  document.getElementById("tableArea").innerHTML = html;
+}
+
+loadWeather();
+</script>
+</body>
+</html>
